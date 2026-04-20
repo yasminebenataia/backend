@@ -1,34 +1,45 @@
 version: "3.9"
 
 services:
-  # ── Backend FastAPI ──────────────────────────────────────────────────────────
-  backend:
+  # ── Auth Service ──────────────────────────────
+  auth:
     build:
-      context: . # racine du projet
-      dockerfile: Dockerfile.backend # notre Dockerfile backend
-    container_name: autopredict-backend
+      context: ./auth
+      dockerfile: Dockerfile.auth
+    container_name: auth_service
     ports:
-      - "8000:8000"
-    environment:
-      - PYTHONUNBUFFERED=1
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      - "8001:8001"
+    volumes:
+      - auth_data:/app        # persiste users.db
     restart: unless-stopped
 
-  # ── Frontend React + Nginx ───────────────────────────────────────────────────
+  # ── ML Prediction API ─────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ml_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./best_model.pkl:/app/best_model.pkl
+    restart: unless-stopped
+
+  # ── React Frontend ────────────────────────────
   frontend:
     build:
-      context: ./frontend # dossier frontend
+      context: ./frontend
       dockerfile: Dockerfile
-      args:
-        - VITE_API_URL=http://localhost:8000
-    container_name: autopredict-frontend
+    container_name: frontend
     ports:
       - "80:80"
     depends_on:
-      backend:
-        condition: service_healthy
+      - backend
+      - auth
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_AUTH_URL=http://localhost:8001
     restart: unless-stopped
+
+volumes:
+  auth_data:
