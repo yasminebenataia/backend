@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  # ── Auth Service ──────────────────────────────
+  auth:
+    build:
+      context: ./auth
+      dockerfile: Dockerfile.auth
+    container_name: auth_service
+    ports:
+      - "8001:8001"
+    volumes:
+      - auth_data:/app        # persiste users.db
+    restart: unless-stopped
+
+  # ── ML Prediction API ─────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ml_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./best_model.pkl:/app/best_model.pkl
+    restart: unless-stopped
+
+  # ── React Frontend ────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - auth
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_AUTH_URL=http://localhost:8001
+    restart: unless-stopped
+
+volumes:
+  auth_data:
