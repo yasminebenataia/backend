@@ -1,9 +1,7 @@
 # Prédiction du Prix des Voitures en Tunisie
 
-### Mini-projet Machine Learning guidé
+### Mini-projet ia/bi
 
-**Module :** Python for Data Science 2  
-**Encadrant :** [Haythem Ghazouani](https://github.com/haythemghz)
 
 ---
 
@@ -107,16 +105,8 @@ Les performances des modèles sont évaluées à l’aide des métriques suivant
 
 ---
 
-## Exécution du projet
-
-1. Cloner le dépôt
-
-```bash
-git clone https://github.com/Mayamira10/mon-projet-ml.git
 
 
-Installer les dépendances
-pip install -r requirements.txt
 
 ## Contact
 
